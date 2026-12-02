@@ -92,6 +92,42 @@ docker compose exec web python manage.py createsuperuser  # wykonaj tylko raz, a
 Tag `latest` wskazuje najnowszy obraz z tej gałęzi. Dla powtarzalnych wdrożeń można zamiast niego
 użyć tagu `sha-...` wygenerowanego dla konkretnego commita. Wolumen `postgres_data` przechowuje bazę danych niezależnie od aktualizacji kontenera.
 
+## Wdrożenie na Kubernetes (K3s + Helm)
+
+Instrukcja dla Ubuntu. Pełniejszy opis (konfiguracja, aktualizacje, skalowanie): [helm/README.md](helm/README.md).
+
+Zainstaluj K3s i Helma:
+
+```bash
+curl -sfL https://get.k3s.io | sh -
+
+mkdir -p ~/.kube
+sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+sudo chown $USER ~/.kube/config
+export KUBECONFIG=$HOME/.kube/config
+
+curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4
+chmod 700 get_helm.sh
+./get_helm.sh
+```
+
+Zainstaluj aplikację (z katalogu głównego repozytorium):
+
+```bash
+helm install wuda ./helm/wuda \
+  --set secrets.SECRET_KEY=$(openssl rand -hex 32) \
+  --set secrets.DB_PASSWORD=wymysl-mocne-haslo \
+  --wait
+```
+
+Dodaj wpis `127.0.0.1 wuda.local` do `/etc/hosts` i otwórz http://wuda.local/polls/. Konto administratora:
+
+```bash
+kubectl exec -it deploy/wuda-web -- python manage.py createsuperuser
+```
+
+Usunięcie aplikacji: `helm uninstall wuda`.
+
 ## Rozwijanie aplikacji lokalnie
 
 Zmień w `.env` `DB_HOST` na `127.0.0.1` oraz dodaj `DEBUG=True`, a następnie uruchom samą bazę danych:
