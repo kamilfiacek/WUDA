@@ -43,13 +43,21 @@ spec:
           # spoza ALLOWED_HOSTS, a strona /polls/ wymaga działającej bazy i migracji
           # (docelowo: endpoint /healthz - patrz Uwagi w helm/README.md)
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz/
               port: 8000
+              httpHeaders:
+                - name: Host
+                  value: localhost
             initialDelaySeconds: 5
             periodSeconds: 5
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz/
               port: 8000
+              httpHeaders:
+                - name: Host
+                  value: localhost
             initialDelaySeconds: 15
             periodSeconds: 10
           resources:
