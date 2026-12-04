@@ -36,6 +36,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Lint Helm chart
+        run: helm lint ./helm/wuda
+
+      - name: Validate Helm templates
+        run: helm template wuda ./helm/wuda
+
       - name: Check formatting with Black
         if: github.event_name == 'pull_request'
         run: python -m black --check .
