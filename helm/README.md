@@ -54,23 +54,68 @@ kubectl get pods -n kube-system   # traefik Running
 
 Z katalogu głównego repozytorium:
 
+### 2.1 Przygotowanie sekretów na własnym klastrze
+
+W repozytorium znajduje się plik `sealed-secret.yaml`, ale jest on zaszyfrowany kluczem klastra jednego z właścicieli repozytorium. Na innym klastrze nie zostanie odszyfrowany. Przed instalacją aplikacji trzeba wygenerować własny plik SealedSecret.
+
+Jeśli kontroler Sealed Secrets nie jest jeszcze zainstalowany, wykonaj:
+
 ```bash
-helm install wuda ./helm/wuda \
-  --set secrets.SECRET_KEY=$(openssl rand -hex 32) \
-  --set secrets.DB_PASSWORD=wymysl-mocne-haslo \
-  --wait
+helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
+helm repo update
+helm install sealed-secrets-controller sealed-secrets/sealed-secrets \
+  --namespace kube-system \
+  --create-namespace
+```
+
+Potrzebne jest również lokalnie zainstalowane narzędzie `kubeseal`.
+
+Pobierz certyfikat publiczny kontrolera ze swojego klastra:
+
+```bash
+kubeseal --fetch-cert \
+  --controller-name sealed-secrets-controller \
+  --controller-namespace kube-system \
+  > sealed-secrets-cert.pem
+```
+
+Utwórz Kubernetes Secret z własnym kluczem Django i hasłem do bazy:
+
+```bash
+kubectl create secret generic wuda-secret \
+  --namespace default \
+  --from-literal=SECRET_KEY="$(openssl rand -hex 32)" \
+  --from-literal=DB_PASSWORD='wymysl-mocne-haslo'
+```
+
+Zaszyfruj Secret za pomocą certyfikatu swojego klastra:
+
+```bash
+kubectl get secret wuda-secret -n default -o json \
+  | kubeseal --format yaml \
+      --cert sealed-secrets-cert.pem \
+      --scope strict \
+      > helm/wuda/templates/sealed-secret.yaml
+```
+
+> [!IMPORTANT]
+> Wygenerowany plik `helm/wuda/templates/sealed-secret.yaml` jest przeznaczony dla twojego klastra. Zastępuje lokalnie plik znajdujący się w repozytorium, ale nie należy commitować tej zmiany ani udostępniać wygenerowanego pliku. Każdy klaster musi mieć własny SealedSecret.
+
+### 2.2 Instalacja aplikacji
+
+Po przygotowaniu własnego SealedSecret zainstaluj aplikację:
+
+```bash
+helm install wuda ./helm/wuda --wait
 
 kubectl get pods
 ```
-
-> [!WARNING]
-> `values.yaml` ma domyślne, słabe `SECRET_KEY` i `DB_PASSWORD`. Jeśli przy instalacji nie podasz `--set secrets.*`, aplikacja wstanie z tymi wartościami.
 
 Powinny działać: `wuda-postgres-0` i dwa pody `wuda-web-...` (minimum HPA). Job `wuda-migrate` wykonuje migracje po instalacji i sam się usuwa po sukcesie.
 
 Dostęp z przeglądarki w Windowsie: dodaj do pliku `C:\Windows\System32\drivers\etc\hosts` (edytuj jako administrator) wpis
 
-```
+```text
 127.0.0.1 wuda.local
 ```
 
@@ -114,7 +159,7 @@ helm upgrade wuda ./helm/wuda --reset-then-reuse-values \
 
 `ALLOWED_HOSTS` jest składane automatycznie z `localhost` i `ingress.host`, a `env.ALLOWED_HOSTS` służy tylko do dopisania dodatkowych hostów. Zmiana domeny to samo `--set ingress.host=moja.domena`.
 
-Po zmianie pody restartują się same (dotyczy też sekretów z `secrets.*`). Sekrety (`SECRET_KEY`, `DB_PASSWORD`) są w osobnym Secrecie.
+Po zmianie konfiguracji aplikacji pody restartują się automatycznie. Sekrety (`SECRET_KEY`, `DB_PASSWORD`) są przechowywane w Kubernetes Secret, który kontroler Sealed Secrets tworzy na podstawie zasobu SealedSecret. Po zmianie wartości sekretu należy ponownie uruchomić pody, aby kontenery pobrały nowe wartości.
 
 **Wersja aplikacji:** tag obrazu to `appVersion` z `Chart.yaml` (format `sha-<commit>`) i jest to jedyne miejsce, w którym się go zmienia. CI publikuje taki tag dla każdego commita na `master`: 7 pierwszych znaków hasha (`git log origin/master -1 --format=%h`), listę widać też w zakładce Packages repozytorium na GitHubie. Aktualizacja: zmień `appVersion` w `Chart.yaml` (i zrób commit), a potem:
 
