@@ -19,11 +19,6 @@ image:
 env:
   DEBUG: "False"
 
-# Sekrety aplikacji (SECRET_KEY, DB_PASSWORD).
-secrets:
-  SECRET_KEY: "zmien-na-losowy-sekret"
-  DB_PASSWORD: "zmien-haslo"
-
 # Baza PostgreSQL uruchamiana na klastrze (hasło z Secretu: DB_PASSWORD)
 postgres:
   image: postgres:18.7
