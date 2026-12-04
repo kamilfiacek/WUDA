@@ -2,10 +2,13 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ .Release.Name }}-postgres
+  labels:
+    {{- include "wuda.postgresLabels" . | nindent 4 }}
 spec:
   clusterIP: None
   selector:
-    app: {{ .Release.Name }}-postgres
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/instance: {{ .Release.Name }}
   ports:
     - port: 5432
 ---
@@ -13,16 +16,19 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: {{ .Release.Name }}-postgres
+  labels:
+    {{- include "wuda.postgresLabels" . | nindent 4 }}
 spec:
   serviceName: {{ .Release.Name }}-postgres
   replicas: 1
   selector:
     matchLabels:
-      app: {{ .Release.Name }}-postgres
+      app.kubernetes.io/name: postgres
+      app.kubernetes.io/instance: {{ .Release.Name }}
   template:
     metadata:
       labels:
-        app: {{ .Release.Name }}-postgres
+        {{- include "wuda.postgresLabels" . | nindent 8 }}
     spec:
       containers:
         - name: postgres
