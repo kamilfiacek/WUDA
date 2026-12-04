@@ -2,17 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Release.Name }}-web
+  labels:
+    {{- include "wuda.webLabels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      app: {{ .Release.Name }}-web
+      app.kubernetes.io/name: wuda
+      app.kubernetes.io/instance: {{ .Release.Name }}
   template:
     metadata:
       labels:
-        app: {{ .Release.Name }}-web
+        {{- include "wuda.webLabels" . | nindent 8 }}
       annotations:
         # restart podów po zmianie zmiennych środowiskowych lub sekretów (helm upgrade)
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
@@ -39,9 +42,6 @@ spec:
                 name: {{ .Release.Name }}-config
             - secretRef:
                 name: {{ .Release.Name }}-secret
-          # tcpSocket zamiast httpGet: Django odrzuca żądania z nagłówkiem Host
-          # spoza ALLOWED_HOSTS, a strona /polls/ wymaga działającej bazy i migracji
-          # (docelowo: endpoint /healthz - patrz Uwagi w helm/README.md)
           readinessProbe:
             httpGet:
               path: /healthz/

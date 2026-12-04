@@ -4,9 +4,12 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: {{ .Release.Name }}-web
+  labels:
+    {{- include "wuda.webLabels" . | nindent 4 }}
 spec:
   maxUnavailable: 1
   selector:
     matchLabels:
-      app: {{ .Release.Name }}-web
+      app.kubernetes.io/name: wuda
+      app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
