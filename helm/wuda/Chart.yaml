@@ -3,4 +3,4 @@ name: wuda
 description: Helm chart aplikacji WUDA (Django + Gunicorn + PostgreSQL)
 type: application
 version: 0.1.0
-appVersion: "sha-b664d8f"
+appVersion: "sha-5f691c2"
