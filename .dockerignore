@@ -36,3 +36,5 @@ docker-compose*.yml
 
 README*
 pyproject.toml
+
+helm/

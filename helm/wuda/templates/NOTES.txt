@@ -1,0 +1,7 @@
+WUDA zainstalowana jako "{{ .Release.Name }}".
+
+Aplikacja: http://{{ .Values.ingress.host }}/polls/
+(dodaj do /etc/hosts: <IP maszyny> {{ .Values.ingress.host }})
+
+Superużytkownik (jednorazowo):
+  kubectl exec -it deploy/{{ .Release.Name }}-web -- python manage.py createsuperuser

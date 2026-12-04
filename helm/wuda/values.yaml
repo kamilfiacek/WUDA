@@ -1,0 +1,53 @@
+# Liczba replik aplikacji (używana tylko gdy autoscaling.enabled=false)
+replicaCount: 1
+
+# HorizontalPodAutoscaler
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+image:
+  repository: ghcr.io/kamilfiacek/wuda
+  pullPolicy: IfNotPresent
+
+# Zmienne środowiskowe aplikacji (trafiają do ConfigMap).
+# Można dopisać własne - każdy wpis stanie się zmienną w kontenerze.
+# ALLOWED_HOSTS: localhost i ingress.host są dopisywane automatycznie,
+# tutaj podaje się tylko dodatkowe hosty (po przecinku).
+env:
+  DEBUG: "False"
+
+# Sekrety aplikacji (SECRET_KEY, DB_PASSWORD).
+secrets:
+  SECRET_KEY: "zmien-na-losowy-sekret"
+  DB_PASSWORD: "zmien-haslo"
+
+# Baza PostgreSQL uruchamiana na klastrze (hasło z Secretu: DB_PASSWORD)
+postgres:
+  image: postgres:18.7
+  database: wuda
+  user: wuda
+  storage: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+service:
+  port: 80
+
+ingress:
+  className: traefik
+  host: wuda.local
+
+# Zasoby aplikacji (web i Job migracji)
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
