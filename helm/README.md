@@ -61,7 +61,7 @@ W repozytorium znajduje się plik `sealed-secret.yaml`, ale jest on zaszyfrowany
 Jeśli kontroler Sealed Secrets nie jest jeszcze zainstalowany, wykonaj:
 
 ```bash
-helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
+helm repo add sealed-secrets https://bitnami.github.io/sealed-secrets
 helm repo update
 helm install sealed-secrets-controller sealed-secrets/sealed-secrets \
   --namespace kube-system \
