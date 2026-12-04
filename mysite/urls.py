@@ -5,5 +5,5 @@ from django.urls import include, path
 urlpatterns = [
     path("polls/", include("polls.urls")),
     path("admin/", admin.site.urls),
-    path("healthz/", lambda request: HttpResponse("OK"))
+    path("healthz/", lambda request: HttpResponse("OK")),
 ]
