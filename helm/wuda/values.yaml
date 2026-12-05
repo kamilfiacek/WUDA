@@ -32,6 +32,18 @@ postgres:
     limits:
       memory: 512Mi
 
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  retentionDays: 7
+  storage: 1Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
 service:
   port: 80
 
