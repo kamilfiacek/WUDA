@@ -11,3 +11,9 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/version: "18.7"
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
+
+{{- define "wuda.backupLabels" -}}
+app.kubernetes.io/name: backup
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end }}
