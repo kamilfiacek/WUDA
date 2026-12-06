@@ -111,13 +111,12 @@ chmod 700 get_helm.sh
 ./get_helm.sh
 ```
 
+Przygotuj sekrety zgodnie z instrukcją w [helm/README.md](helm/README.md#21-przygotowanie-sekretów-na-własnym-klastrze). Każdy klaster musi mieć własny SealedSecret.
+
 Zainstaluj aplikację (z katalogu głównego repozytorium):
 
 ```bash
-helm install wuda ./helm/wuda \
-  --set secrets.SECRET_KEY=$(openssl rand -hex 32) \
-  --set secrets.DB_PASSWORD=wymysl-mocne-haslo \
-  --wait
+helm install wuda ./helm/wuda --wait
 ```
 
 Dodaj wpis `127.0.0.1 wuda.local` do `/etc/hosts` i otwórz http://wuda.local/polls/. Konto administratora:
@@ -126,7 +125,7 @@ Dodaj wpis `127.0.0.1 wuda.local` do `/etc/hosts` i otwórz http://wuda.local/po
 kubectl exec -it deploy/wuda-web -- python manage.py createsuperuser
 ```
 
-Usunięcie aplikacji: `helm uninstall wuda`.
+Usunięcie aplikacji: `helm uninstall wuda` (PVC z bazą i kopiami zapasowymi zostają, usuń je przez `kubectl delete pvc data-wuda-postgres-0 wuda-backup`).
 
 ## Rozwijanie aplikacji lokalnie
 

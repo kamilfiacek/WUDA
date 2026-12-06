@@ -143,7 +143,7 @@ helm uninstall wuda
 ```
 
 > [!NOTE]
-> PVC z danymi bazy zostaje po odinstalowaniu.
+> PVC z danymi bazy (`data-wuda-postgres-0`) i z kopiami zapasowymi (`wuda-backup`) zostają po odinstalowaniu. Żeby usunąć dane całkowicie, usuń oba: `kubectl delete pvc data-wuda-postgres-0 wuda-backup`.
 
 ## 3. Konfiguracja
 
@@ -177,10 +177,4 @@ helm upgrade wuda ./helm/wuda --reset-then-reuse-values
 > [!WARNING]
 > Hasło bazy jest ustawiane przy pierwszym starcie Postgresa i zapisane w PVC. Późniejsza zmiana `DB_PASSWORD` w Helmie go nie zmieni - trzeba usunąć PVC (`kubectl delete pvc data-wuda-postgres-0`) albo zmienić hasło w samej bazie.
 
-## Do zrobienia
-
-- **Sekrety:** zamiast domyślnych wartości w `values.yaml` użyć Sealed Secrets.
-- **Sondy:** readiness i liveness używają `tcpSocket`, więc sprawdzają tylko, czy gunicorn nasłuchuje, a nie czy Django odpowiada. Przykładowo: w Django widok `/healthz/` zwracający 200 bez zapytań do bazy, a w chartcie `httpGet` na `/healthz/` z nagłówkiem `Host: localhost` (`localhost` jest zawsze w `ALLOWED_HOSTS`).
-- **Postgres to pojedynczy punkt awarii:** repliki web chronią przed awarią poda, ale nie bazy.
-- **Chart poza CI:** workflow GitHub Actions nie sprawdza chartu. Warto dodać do joba `quality` kroki `helm lint ./helm/wuda` i `helm template wuda ./helm/wuda`, żeby błędy w szablonach wychodziły w PR, a nie dopiero przy `helm upgrade`.
-- **Etykiety:** zasoby mają tylko etykietę `app: <release>-web` lub `app: <release>-postgres`. Standardem są etykiety `app.kubernetes.io/*` (name, instance, version, managed-by) w `_helpers.tpl`. Zmiana selektorów wymaga reinstalacji (`helm uninstall` + `helm install`, PVC zostaje).
+**Kopie zapasowe:** CronJob `wuda-backup` codziennie o 2:00 zapisuje `pg_dump` bazy jako `wuda-<data>.dump` na osobnym PVC `wuda-backup` i usuwa kopie starsze niż 7 dni. Harmonogram i retencja są w sekcji `backup` w `values.yaml`. Usunięcie PVC bazy nie usuwa kopii, więc żeby pozbyć się danych całkowicie, usuń też PVC `wuda-backup`.
