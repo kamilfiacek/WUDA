@@ -16,3 +16,7 @@ ENV/
 !.env.example
 !.env.sample
 !.env.template
+
+# Sealed Secrets
+helm/wuda/templates/sealed-secret.yaml
+sealed-secrets-cert.pem
