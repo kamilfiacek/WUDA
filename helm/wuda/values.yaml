@@ -19,7 +19,7 @@ image:
 env:
   DEBUG: "False"
 
-# Baza PostgreSQL uruchamiana na klastrze (hasło z Secretu: DB_PASSWORD)
+# Baza PostgreSQL uruchamiana na klastrze
 postgres:
   image: postgres:18.7
   database: wuda
