@@ -6,6 +6,8 @@ from django.views import generic
 
 from .models import Choice, Question
 
+from mysite.observability import get_votes_counter
+
 
 class IndexView(generic.ListView):
     template_name = "polls/index.html"
@@ -54,6 +56,12 @@ def vote(request, question_id):
     else:
         selected_choice.votes += 1
         selected_choice.save()
+
+        counter = get_votes_counter()
+
+        if counter is not None:
+            counter.add(1)
+
         # Always return an HttpResponseRedirect after successfully dealing
         # with POST data. This prevents data from being posted twice if a
         # user hits the Back button.
