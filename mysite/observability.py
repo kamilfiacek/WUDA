@@ -11,12 +11,7 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-votes_counter = None
 questions_counter = None
-
-
-def get_votes_counter():
-    return votes_counter
 
 
 def get_questions_counter():
@@ -58,13 +53,7 @@ def configure_telemetry():
 
     meter = metrics.get_meter("wuda.polls")
 
-    global votes_counter, questions_counter
-
-    votes_counter = meter.create_counter(
-        name="wuda_poll_votes_total",
-        description="Total number of successfully submitted votes",
-        unit="{vote}",
-    )
+    global questions_counter
 
     questions_counter = meter.create_counter(
         name="wuda_poll_questions_created_total",
