@@ -12,15 +12,17 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-
 votes_counter = None
 questions_counter = None
+
 
 def get_votes_counter():
     return votes_counter
 
+
 def get_questions_counter():
     return questions_counter
+
 
 def configure_telemetry():
     enabled = os.getenv("OTEL_ENABLED", "false").lower() in {
@@ -35,17 +37,13 @@ def configure_telemetry():
     resource = Resource.create(
         {
             "service.name": os.getenv("OTEL_SERVICE_NAME", "wuda"),
-            "deployment.environment": os.getenv(
-                "OTEL_ENVIRONMENT", "development"
-            ),
+            "deployment.environment": os.getenv("OTEL_ENVIRONMENT", "development"),
         }
     )
 
     # Distributed traces
     tracer_provider = TracerProvider(resource=resource)
-    tracer_provider.add_span_processor(
-        BatchSpanProcessor(OTLPSpanExporter())
-    )
+    tracer_provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
     trace.set_tracer_provider(tracer_provider)
 
     # Application and HTTP metrics
