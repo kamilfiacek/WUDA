@@ -63,10 +63,17 @@ spec:
           volumeMounts:
             - name: lgtm-data
               mountPath: /data
+            - name: prometheus-config
+              mountPath: /otel-lgtm/prometheus.yaml
+              subPath: prometheus.yaml
+              readOnly: true
       volumes:
         - name: lgtm-data
           persistentVolumeClaim:
             claimName: lgtm-data
+        - name: prometheus-config
+          configMap:
+            name: lgtm-prometheus-config
 ---
 apiVersion: v1
 kind: Service
