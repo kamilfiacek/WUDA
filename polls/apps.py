@@ -3,6 +3,6 @@ from django.apps import AppConfig
 
 class PollsConfig(AppConfig):
     def ready(self):
-        from . import signals
+        pass
 
     name = "polls"
