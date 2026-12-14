@@ -18,6 +18,10 @@ image:
 # tutaj podaje się tylko dodatkowe hosty (po przecinku).
 env:
   DEBUG: "False"
+  OTEL_ENABLED: "true"
+  OTEL_SERVICE_NAME: "wuda"
+  OTEL_ENVIRONMENT: "production"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://lgtm.observability.svc.cluster.local:4318"
 
 # Baza PostgreSQL uruchamiana na klastrze
 postgres:
