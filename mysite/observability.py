@@ -36,6 +36,7 @@ def configure_telemetry():
     resource = Resource.create(
         {
             "service.name": os.getenv("OTEL_SERVICE_NAME", "wuda"),
+            "service.version": os.getenv("OTEL_SERVICE_VERSION", "unknown"),
             "deployment.environment": os.getenv("OTEL_ENVIRONMENT", "development"),
         }
     )

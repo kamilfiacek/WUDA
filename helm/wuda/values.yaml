@@ -22,6 +22,8 @@ env:
   OTEL_SERVICE_NAME: "wuda"
   OTEL_ENVIRONMENT: "production"
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://lgtm.observability.svc.cluster.local:4318"
+  OTEL_SEMCONV_STABILITY_OPT_IN: "http"
+  OTEL_PYTHON_DJANGO_EXCLUDED_URLS: "healthz"
   ALLOWED_HOSTS: wuda-web.default.svc.cluster.local
 
 # Baza PostgreSQL uruchamiana na klastrze
