@@ -127,6 +127,28 @@ kubectl exec -it deploy/wuda-web -- python manage.py createsuperuser
 
 Usunięcie aplikacji: `helm uninstall wuda` (PVC z bazą i kopiami zapasowymi zostają, usuń je przez `kubectl delete pvc data-wuda-postgres-0 wuda-backup`).
 
+## Monitoring
+
+Grafana, Prometheus, Loki i Tempo działają w jednym podzie `lgtm` w namespace `observability`. Najpierw zastosuj
+`lgtm.yaml` (tworzy namespace), potem utwórz ConfigMapę z dashboardem i zastosuj pozostałe manifesty:
+
+```bash
+kubectl apply -f k8s/observability/lgtm.yaml
+kubectl create configmap lgtm-wuda-dashboards -n observability \
+  --from-file=monitoring/grafana/dashboards/ --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f k8s/observability/
+```
+
+Do czasu utworzenia wszystkich ConfigMap pod `lgtm` czeka w stanie `ContainerCreating`.
+
+Otwórz Grafanę pod adresem http://localhost:3000 (folder WUDA):
+
+```bash
+kubectl port-forward -n observability svc/lgtm 3000:3000
+```
+
+Ruch testowy generuje `./monitoring/traffic.sh`. Skrypt zapisuje prawdziwe głosy w bazie.
+
 ## Rozwijanie aplikacji lokalnie
 
 Zmień w `.env` `DB_HOST` na `127.0.0.1` oraz dodaj `DEBUG=True`, a następnie uruchom samą bazę danych:

@@ -61,6 +61,9 @@ questions_created_counter = meter.create_counter(
     unit="{question}",
     description="Number of created poll questions",
 )
+# Export the series from 0. Otherwise it first appears with the value 1 and
+# increase() in Prometheus misses the first question created by each process.
+questions_created_counter.add(0)
 
 
 def observe_questions(options: CallbackOptions):
