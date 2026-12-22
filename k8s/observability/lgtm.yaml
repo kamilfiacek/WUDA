@@ -76,6 +76,13 @@ spec:
               mountPath: /otel-lgtm/otelcol-config.yaml
               subPath: otelcol-config.yaml
               readOnly: true
+            - name: wuda-dashboards
+              mountPath: /otel-lgtm/wuda-dashboards
+              readOnly: true
+            - name: wuda-dashboards
+              mountPath: /otel-lgtm/grafana/conf/provisioning/dashboards/wuda.yaml
+              subPath: dashboards.yaml
+              readOnly: true
       volumes:
         - name: lgtm-data
           persistentVolumeClaim:
@@ -86,6 +93,10 @@ spec:
         - name: otelcol-config
           configMap:
             name: lgtm-otelcol-config
+        # Created from monitoring/grafana/dashboards/ (see README, "Monitoring")
+        - name: wuda-dashboards
+          configMap:
+            name: lgtm-wuda-dashboards
 ---
 apiVersion: v1
 kind: Service
