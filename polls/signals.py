@@ -3,22 +3,17 @@ import logging
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-from mysite.observability import get_questions_counter
-
 from .models import Question
+from .telemetry import questions_created_counter
 
 logger = logging.getLogger(__name__)
 
 
 @receiver(post_save, sender=Question)
 def count_created_questions(sender, instance, created, **kwargs):
-    counter = get_questions_counter()
-
     if created:
+        questions_created_counter.add(1)
         logger.info(
             "New poll question created",
-            extra={"question_id": instance.pk},
+            extra={"poll.question_id": instance.pk},
         )
-
-        if counter is not None:
-            counter.add(1)
