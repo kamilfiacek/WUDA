@@ -121,3 +121,44 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
+
+
+class QuestionVoteViewTests(TestCase):
+    def setUp(self):
+        self.question = create_question(question_text="Vote question.", days=-1)
+        self.choice = self.question.choice_set.create(choice_text="Yes")
+        self.url = reverse("polls:vote", args=(self.question.id,))
+
+    def test_vote_with_choice(self):
+        """
+        A valid vote is saved, logged at INFO level and redirects to results.
+        """
+        with self.assertLogs("polls.views", level="INFO") as logs:
+            response = self.client.post(self.url, {"choice": self.choice.id})
+        self.assertRedirects(
+            response, reverse("polls:results", args=(self.question.id,))
+        )
+        self.choice.refresh_from_db()
+        self.assertEqual(self.choice.votes, 1)
+        self.assertEqual(logs.records[0].levelname, "INFO")
+        self.assertIn("Vote recorded", logs.records[0].getMessage())
+
+    def test_vote_without_choice(self):
+        """
+        A vote without a choice redisplays the form and is logged as a warning.
+        """
+        with self.assertLogs("polls.views", level="WARNING") as logs:
+            response = self.client.post(self.url)
+        self.assertContains(response, "You didn&#x27;t select a choice.")
+        self.assertIn("missing_choice", logs.records[0].getMessage())
+
+    def test_vote_with_nonexistent_choice(self):
+        """
+        A vote for a choice that does not exist is rejected without saving.
+        """
+        with self.assertLogs("polls.views", level="WARNING") as logs:
+            response = self.client.post(self.url, {"choice": self.choice.id + 1})
+        self.assertContains(response, "You didn&#x27;t select a choice.")
+        self.assertIn("invalid_choice", logs.records[0].getMessage())
+        self.choice.refresh_from_db()
+        self.assertEqual(self.choice.votes, 0)

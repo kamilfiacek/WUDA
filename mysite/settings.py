@@ -137,3 +137,50 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
     },
 }
+
+
+# Logging
+# Logs go to stdout with the trace context added by OpenTelemetry
+# LoggingInstrumentor and are exported over OTLP (see mysite/observability.py).
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "trace_context_defaults": {
+            "()": "mysite.observability.TraceContextDefaultsFilter",
+        },
+        "stringify_request": {
+            "()": "mysite.observability.StringifyRequestFilter",
+        },
+    },
+    "formatters": {
+        "trace_context": {
+            "format": (
+                "%(asctime)s %(levelname)s [%(name)s] "
+                "[trace_id=%(otelTraceID)s span_id=%(otelSpanID)s] %(message)s"
+            ),
+        },
+    },
+    "handlers": {
+        "stdout": {
+            "class": "logging.StreamHandler",
+            "stream": "ext://sys.stdout",
+            "formatter": "trace_context",
+            "filters": ["trace_context_defaults"],
+        },
+        "otlp": {
+            "()": "mysite.observability.otlp_log_handler",
+            "filters": ["stringify_request"],
+        },
+    },
+    "root": {
+        "handlers": ["stdout", "otlp"],
+        "level": "INFO",
+    },
+    "loggers": {
+        # Drop Django's default handlers (they would duplicate records with
+        # DEBUG=True); its records propagate to the root handlers instead.
+        "django": {"handlers": [], "level": "INFO"},
+    },
+}

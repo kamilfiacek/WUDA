@@ -26,6 +26,8 @@ metadata:
     app: lgtm
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: lgtm
@@ -38,6 +40,9 @@ spec:
         - name: lgtm
           image: grafana/otel-lgtm:0.43.0
           imagePullPolicy: IfNotPresent
+          env:
+            - name: ENABLE_LOGS_OTELCOL
+              value: "true"
           ports:
             - name: grafana
               containerPort: 3000
@@ -67,6 +72,10 @@ spec:
               mountPath: /otel-lgtm/prometheus.yaml
               subPath: prometheus.yaml
               readOnly: true
+            - name: otelcol-config
+              mountPath: /otel-lgtm/otelcol-config.yaml
+              subPath: otelcol-config.yaml
+              readOnly: true
       volumes:
         - name: lgtm-data
           persistentVolumeClaim:
@@ -74,6 +83,9 @@ spec:
         - name: prometheus-config
           configMap:
             name: lgtm-prometheus-config
+        - name: otelcol-config
+          configMap:
+            name: lgtm-otelcol-config
 ---
 apiVersion: v1
 kind: Service
