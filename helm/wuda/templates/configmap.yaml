@@ -13,6 +13,7 @@ data:
   DB_USER: {{ .Values.postgres.user | quote }}
   DB_HOST: {{ .Release.Name }}-postgres
   ALLOWED_HOSTS: {{ join "," $hosts | quote }}
+  OTEL_SERVICE_VERSION: {{ .Chart.AppVersion | quote }}
   {{- range $key, $value := omit .Values.env "ALLOWED_HOSTS" }}
   {{ $key }}: {{ $value | quote }}
   {{- end }}
